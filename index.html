@@ -1,0 +1,859 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Прикрась ялинку</title>
+
+  <style>
+    :root{
+      --bg1:#07121e;
+      --bg2:#0b2a2e;
+
+      --tree1:#0b7a2b;
+      --tree2:#075a20;
+      --tree3:#064c1b;
+      --trunk:#7b4a2b;
+      
+      --orn-red:    #FF2D55;  /* чистий святковий червоний */
+      --orn-blue:   #1FA2FF;  /* яскравий льодяний синій */
+      --orn-green:  #00E676;  /* м’ятно-лаймовий, відрізняється від ялинки */
+      --orn-gold:   #FFC400;  /* живе золото (не бліде) */
+      --orn-purple: #B65CFF;  /* насичений фіолетовий */
+      --gold:#ffd76a;
+      --shadow: 0 12px 35px rgba(0,0,0,.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color: #fff;
+      background:
+        radial-gradient(1200px 700px at 20% 20%, #173a52 0%, rgba(23,58,82,0) 55%),
+        linear-gradient(160deg, var(--bg1), var(--bg2));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding: 16px;
+    }
+
+    .scene{
+      width:min(980px, 96vw);
+      display:grid;
+      grid-template-columns: 1fr 340px;
+      gap: 16px;
+      align-items:start;
+    }
+
+    @media (max-width: 860px){
+      .scene{
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stage{
+      position:relative;
+      border-radius: 18px;
+      padding: 14px;
+      background: rgba(255,255,255,.06);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+
+    /* subtle snow dots */
+    .stage::before{
+      content:"";
+      position:absolute;
+      inset:-40px;
+      background:
+        radial-gradient(2px 2px at 10% 20%, rgba(255,255,255,.9) 40%, transparent 42%),
+        radial-gradient(2px 2px at 30% 80%, rgba(255,255,255,.7) 40%, transparent 42%),
+        radial-gradient(1.5px 1.5px at 60% 30%, rgba(255,255,255,.7) 40%, transparent 42%),
+        radial-gradient(2px 2px at 85% 55%, rgba(255,255,255,.8) 40%, transparent 42%),
+        radial-gradient(1.5px 1.5px at 75% 10%, rgba(255,255,255,.6) 40%, transparent 42%);
+      opacity:.35;
+      pointer-events:none;
+      filter: blur(.2px);
+    }
+
+    .controls{
+      border-radius: 18px;
+      padding: 16px;
+      background: rgba(255,255,255,.06);
+      box-shadow: var(--shadow);
+    }
+
+    .controls h1{
+      font-size: 18px;
+      margin: 0 0 10px;
+      letter-spacing: .2px;
+    }
+
+    .row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      margin: 10px 0;
+    }
+
+    button{
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(0,0,0,.20);
+      color: white;
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor:pointer;
+      font-weight: 650;
+      transition: transform .08s ease, background .15s ease, border-color .15s ease;
+      user-select:none;
+    }
+
+    button:hover{ background: rgba(0,0,0,.28); }
+    button:active{ transform: translateY(1px); }
+
+    button[aria-pressed="true"]{
+      border-color: rgba(255,215,106,.55);
+      background: rgba(255,215,106,.12);
+    }
+
+    .chip{
+      padding: 10px 12px;
+      border-radius: 12px;
+    }
+
+    .hint{
+      font-size: 13px;
+      opacity: .85;
+      line-height: 1.35;
+      margin-top: 10px;
+    }
+
+    /* ----------- Tree zone (mobile first, fits 320px) ----------- */
+
+    .treeZone{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap: 10px;
+      position:relative;
+    }
+
+    .treeMount{
+      position:relative;
+      width: min(360px, 92vw);
+      height: clamp(320px, 55vh, 430px);
+    }
+
+    .treeWrap{
+      position:absolute;
+      inset: 0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      pointer-events:none;
+    }
+
+    .tree{
+      position:relative;
+      width: min(340px, 90vw);
+      height: 100%;
+      filter: drop-shadow(0 18px 18px rgba(0,0,0,.35));
+      pointer-events:none;
+    }
+
+    /* Symmetric tree layers (clean + ровно) */
+    .layer{
+      position:absolute;
+      left:50%;
+      transform: translateX(-50%);
+      clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(0,0,0,.06));
+    }
+
+    .layer.l1{
+      top: 9%;
+      width: 55%;
+      height: 26%;
+      background-color: var(--tree1);
+    }
+    .layer.l2{
+      top: 25%;
+      width: 72%;
+      height: 32%;
+      background-color: var(--tree2);
+    }
+    .layer.l3{
+      top: 44%;
+      width: 92%;
+      height: 40%;
+      background-color: var(--tree3);
+    }
+
+    .trunk{
+      position:absolute;
+      left:50%;
+      bottom: 4%;
+      transform: translateX(-50%);
+      width: 22%;
+      height: 16%;
+      background: linear-gradient(180deg, #8a5532, var(--trunk));
+      border-radius: 12px;
+      box-shadow: inset 0 0 0 2px rgba(0,0,0,.12);
+    }
+
+    .star{
+      position:absolute;
+      left: 50%;
+      top: 3%;
+      transform: translateX(-50%);
+      width: clamp(34px, 10vw, 46px);
+      height: clamp(34px, 10vw, 46px);
+      background: radial-gradient(circle at 30% 30%, #fff2b0, var(--gold));
+      clip-path: polygon(
+        50% 0%,
+        61% 35%,
+        98% 35%,
+        68% 57%,
+        79% 91%,
+        50% 70%,
+        21% 91%,
+        32% 57%,
+        2% 35%,
+        39% 35%
+      );
+      box-shadow: 0 0 18px rgba(255,215,106,.55);
+      display:none;
+    }
+    .star.on{ display:block; }
+
+    /* Click/touch overlay */
+    .decorateArea{
+      position:absolute;
+      inset: 0;
+      border-radius: 18px;
+      pointer-events:auto;
+      background: transparent;
+      cursor: crosshair;
+      touch-action: manipulation;
+    }
+
+	/* Garland overlay */
+	.garlandSvg{
+		position:absolute;
+		inset: 0;
+		width:100%;
+		height:100%;
+		z-index: 1;           /* між деревом і кульками */
+		pointer-events: none; /* щоб не заважало клікам при додаванні */
+	}
+
+	/* коли увімкнено eraseMode — дозволяємо клікати по гірлянді для видалення */
+	.garlandSvg.eraseOn{
+		pointer-events: auto;
+	}
+
+	.garlandSvg .strand{
+		cursor: pointer;
+	}
+
+	.garlandSvg .wire{
+		stroke: rgba(255,255,255,0.18);
+		stroke-width: 1.5;
+		fill: none;
+	}
+
+	.garlandSvg .bulb{
+		stroke: rgba(255,255,255,0.32);
+		stroke-width: 1.2;
+		filter: drop-shadow(0 2px 4px rgba(0,0,0,.18));
+	}
+
+	/* make sure decorateArea sits above garland */
+	.decorateArea{ z-index: 2; }
+	.treeWrap{ z-index: 0; }
+
+	/* Garland color chips */
+	.gchip{
+		border: 1px solid rgba(255,255,255,.18);
+		background: rgba(0,0,0,.20);
+		color: #fff;
+		padding: 10px 12px;
+		border-radius: 12px;
+		cursor:pointer;
+		font-weight: 700;
+		user-select:none;
+		transition: transform .08s ease, filter .12s ease, border-color .12s ease;
+	}
+
+	.gchip:hover{ filter: brightness(1.06); }
+	.gchip:active{ transform: translateY(1px); }
+
+	/* colored backgrounds */
+	.gchip[data-gcolor="#FFE9B5"]{ background: rgba(255, 233, 181, 0.34); border-color: rgba(255, 233, 181, 0.45); }
+	.gchip[data-gcolor="#FFB300"]{ background: rgba(255, 179,   0, 0.34); border-color: rgba(255, 179,   0, 0.45); }
+	.gchip[data-gcolor="#FF1744"]{ background: rgba(255,  23,  68, 0.34); border-color: rgba(255,  23,  68, 0.45); }
+	.gchip[data-gcolor="#2979FF"]{ background: rgba( 41, 121, 255, 0.34); border-color: rgba( 41, 121, 255, 0.45); }
+	.gchip[data-gcolor="#00E676"]{ background: rgba(  0, 230, 118, 0.32); border-color: rgba(  0, 230, 118, 0.44); }
+
+	/* selected state: stronger ring */
+	.gchip[aria-pressed="true"]{
+		outline: 2px solid rgba(255,255,255,.55);
+		outline-offset: 2px;
+	}
+
+	.divider{
+		margin: 12px 0;
+		height: 1px;
+		width: 100%;
+		background: linear-gradient(
+			90deg,
+			transparent,
+			rgba(255,255,255,0.14),
+			transparent
+		);
+		border-radius: 999px;
+	}
+
+    /* Ornaments */
+    .ornament{
+      position:absolute;
+      width: clamp(14px, 4.2vw, 18px);
+      height: clamp(14px, 4.2vw, 18px);
+      border-radius: 50%;
+      background: var(--c, #FF1744);
+  /* crisp edge for flat look */
+      border: 2px solid rgba(255,255,255,.35);
+      box-shadow: 0 6px 14px rgba(0,0,0,.18);
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      pointer-events:auto;
+    }
+    .ornament::before{
+        content:"";
+        position:absolute;
+        left: 22%;
+        top: 20%;
+        width: 26%;
+        height: 26%;
+        border-radius: 50%;
+        background: rgba(255,255,255,.45);
+    }
+    .ornament::after{
+      content:"";
+      position:absolute;
+      top:-7px;
+      left: 50%;
+      width: 8px;
+      height: 6px;
+      transform: translateX(-50%);
+      border-radius: 8px;
+      background: rgba(255,255,255,.28);
+      border: 1px solid rgba(255,255,255,.22);
+    }
+
+    /* Gifts (below tree, responsive) */
+    .gifts{
+      width: min(520px, 96vw);
+      display:flex;
+      justify-content:center;
+      gap: 10px;
+      flex-wrap:wrap;
+      padding: 8px 10px 2px;
+    }
+
+    .gift{
+      width: clamp(64px, 21vw, 92px);
+      height: clamp(58px, 18vw, 78px);
+      border-radius: 14px;
+      position:relative;
+      background: linear-gradient(180deg,rgba(255, 66, 92, 0.92) 0%,rgba(198, 26, 45, 0.92) 45%,rgba(139, 16, 32, 0.94) 100%);
+      border: 1px solid rgba(255,255,255,0.24);
+      box-shadow: 0 12px 22px rgba(0,0,0,.25);
+      cursor:pointer;
+      user-select:none;
+      transition: transform .12s ease;
+    }
+    .gift:hover{ transform: translateY(-2px); filter: brightness(1.03);}
+
+    .gift .lid{
+      position:absolute;
+      top:-8px; left:0; right:0;
+      height: 26px;
+      border-radius: 14px;
+      background: linear-gradient(180deg,rgba(255, 140, 150, 0.55) 0%,rgba(255, 66, 92, 0.88) 35%,rgba(198, 26, 45, 0.92) 100%);
+      border: 1px solid rgba(255,255,255,.18);
+    }
+    .gift .ribbonV{
+      position:absolute;
+      top:-8px; bottom:0;
+      left:50%;
+      width: 14px;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg,rgba(255, 245, 200, 0.55) 0%,rgba(255, 211, 106, 0.78) 40%,rgba(214, 160, 52, 0.86) 100%);
+      border-radius: 8px;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.10);
+    }
+    .gift .ribbonH{
+      position:absolute;
+      left:0; right:0;
+      top: 32px;
+      height: 12px;
+      background: linear-gradient(180deg,rgba(255, 245, 200, 0.55) 0%,rgba(255, 211, 106, 0.78) 45%,rgba(214, 160, 52, 0.86) 100%);
+      border-radius: 8px;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.10);
+    }
+    .gift .bow{
+      position:absolute;
+      top:-14px; left:50%;
+      transform: translateX(-50%);
+      width: 34px; height: 22px;
+      filter: drop-shadow(0 6px 12px rgba(0,0,0,.22));
+    }
+    .gift .bow::before,
+    .gift .bow::after{
+      content:"";
+      position:absolute;
+      width: 16px; height: 14px;
+      background: linear-gradient(180deg,rgba(255, 245, 200, 0.55) 0%,rgba(255, 211, 106, 0.86) 55%,rgba(214, 160, 52, 0.92) 100%);
+
+      border-radius: 14px 14px 14px 2px;
+      top: 6px;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.08);
+    }
+    .gift .bow::before{ left: 0; transform: rotate(-12deg); }
+    .gift .bow::after{ right: 0; transform: rotate(12deg) scaleX(-1); }
+
+    .gift small{
+      position:absolute;
+      bottom: 6px;
+      left: 0; right:0;
+      text-align:center;
+      opacity:.95;
+      font-weight:850;
+      font-size: 11px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.55),0 6px 14px rgba(0,0,0,0.55),0 12px 26px rgba(0,0,0,0.35);
+    }
+
+    /* -------- Modal (Christmas card) -------- */
+    .modalBackdrop{
+      position:fixed;
+      inset:0;
+      background: rgba(0,0,0,.55);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding: 18px;
+      z-index: 50;
+    }
+    .modalBackdrop.open{ display:flex; }
+
+    .modal{
+      width: min(560px, 96vw);
+      border-radius: 18px;
+      background: rgba(255,255,255,.10);
+      border: 1px solid rgba(255,255,255,.18);
+      backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+
+    .modalHeader{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding: 14px 14px 10px;
+      border-bottom: 1px solid rgba(255,255,255,.14);
+    }
+
+    .closeBtn{
+      border-radius: 12px;
+      padding: 8px 10px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(0,0,0,.20);
+      color:white;
+      cursor:pointer;
+      font-weight:900;
+      line-height:1;
+    }
+
+    .card{
+      padding: 16px 16px 18px;
+      line-height:1.5;
+    }
+    .card .big{
+      font-size: 22px;
+      font-weight: 900;
+      margin: 0 0 8px;
+    }
+    .card .tofrom{
+      margin-top: 10px;
+      opacity:.95;
+      font-weight: 800;
+    }
+    .sparkle{
+      display:inline-block;
+      margin: 0 6px;
+      filter: drop-shadow(0 0 10px rgba(255,215,106,.35));
+    }
+  </style>
+</head>
+
+<body>
+  <div class="scene">
+    <main class="stage" aria-label="Christmas tree scene">
+      <div class="treeZone" aria-label="Ялинка та подарунки">
+        <div class="treeMount" aria-label="Зона ялинки">
+          <div class="treeWrap" aria-hidden="true">
+            <div class="tree">
+              <div id="star" class="star"></div>
+              <div class="layer l1"></div>
+              <div class="layer l2"></div>
+              <div class="layer l3"></div>
+              <div class="trunk"></div>
+            </div>
+          </div>
+
+          <!-- Garland layer -->
+          <svg id="garlandSvg" class="garlandSvg" aria-hidden="true" preserveAspectRatio="none"></svg>
+
+
+          <div id="decorateArea" class="decorateArea" aria-label="Натисни, щоб додати прикрасу"></div>
+        </div>
+
+        <div class="gifts" aria-label="Подарунки">
+          <div class="gift" data-gift="1" role="button" tabindex="0" aria-label="Подарунок 1">
+            <div class="lid"></div><div class="ribbonV"></div><div class="ribbonH"></div><div class="bow"></div>
+            <small>Женя</small>
+          </div>
+          <div class="gift" data-gift="2" role="button" tabindex="0" aria-label="Подарунок 2">
+            <div class="lid"></div><div class="ribbonV"></div><div class="ribbonH"></div><div class="bow"></div>
+            <small>Соня</small>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <aside class="controls" aria-label="Керування">
+      <h1>Прикрась ялинку 🎄</h1>
+
+      <div class="row">
+        <button id="toggleStar" type="button" aria-pressed="false">Зірка</button>
+        <button id="eraseMode" type="button" aria-pressed="false">Стерти</button>
+        <button id="clearAll" type="button">Очистити</button>
+      </div>
+
+      <div class="row" aria-label="Інструмент">
+        <button id="toolGarland" type="button" aria-pressed="false">Гірлянда</button>
+      </div>
+
+      <div class="row" aria-label="Кольори гірлянди">
+        <button class="gchip" type="button" data-gcolor="#FFE9B5" aria-pressed="true">Warm</button>
+        <button class="gchip" type="button" data-gcolor="#FFB300" aria-pressed="false">Gold</button>
+        <button class="gchip" type="button" data-gcolor="#FF1744" aria-pressed="false">Red</button>
+        <button class="gchip" type="button" data-gcolor="#2979FF" aria-pressed="false">Blue</button>
+        <button class="gchip" type="button" data-gcolor="#00E676" aria-pressed="false">Green</button>
+      </div>
+      <div class="divider" role="separator" aria-hidden="true"></div>
+
+
+      <div class="row" aria-label="Інструмент">
+        <button id="toolOrnament" type="button" aria-pressed="true">Кульки</button>
+      </div>
+
+      <div class="row" aria-label="Кольори прикрас">
+        <button class="chip" type="button" style="background: rgba(255, 45, 85, .42)" data-color="#FF2D55" aria-pressed="true">Red</button>
+        <button class="chip" type="button" style="background: rgba(31, 162, 255, .42)" data-color="#1FA2FF" aria-pressed="false">Blue</button>
+        <button class="chip" type="button" style="background: rgba(0, 230, 118, .40)" data-color="#00E676" aria-pressed="false">Green</button>
+        <button class="chip" type="button" style="background: rgba(255, 196, 0, .40)" data-color="#FFC400" aria-pressed="false">Gold</button>
+        <button class="chip" type="button" style="background: rgba(182, 92, 255, .40)" data-color="#B65CFF" aria-pressed="false">Purple</button>
+      </div>
+
+
+      <div class="hint">
+        <div>• Обери Кульки або Гірлянду, потім тицяй по ялинці й вжух: +прикраси.</div>
+        <div>• Увімкни Стерти і тицяй по кульці або по гірлянді тадам: вони зникнуть.</div>
+        <div>• Тицяй по подарунку й відкриється листівка.</div>
+      </div>
+    </aside>
+  </div>
+
+  <div id="backdrop" class="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
+    <div class="modal">
+      <div class="modalHeader">
+        <strong id="cardTitle">Різдвяна листівка</strong>
+        <button class="closeBtn" id="closeModal" aria-label="Закрити">✕</button>
+      </div>
+      <div class="card" id="cardBody"></div>
+    </div>
+  </div>
+
+	<script>
+		const decorateArea = document.getElementById('decorateArea');
+		const toggleStarBtn = document.getElementById('toggleStar');
+		const eraseModeBtn = document.getElementById('eraseMode');
+		const clearAllBtn = document.getElementById('clearAll');
+		const star = document.getElementById('star');
+
+		const garlandSvg = document.getElementById('garlandSvg');
+
+		const toolOrnamentBtn = document.getElementById('toolOrnament');
+		const toolGarlandBtn  = document.getElementById('toolGarland');
+
+		const backdrop = document.getElementById('backdrop');
+		const closeModal = document.getElementById('closeModal');
+		const cardBody = document.getElementById('cardBody');
+		const cardTitle = document.getElementById('cardTitle');
+
+		let currentColor = '#ff4a4a';
+		let eraseMode = false;
+
+		let tool = 'ornament';          // 'ornament' | 'garland'
+		let garlandColor = '#FFE9B5';   // default warm
+		let strandId = 0;
+
+		// Color chips (as buttons)
+		const chips = Array.from(document.querySelectorAll('.chip[data-color]'));
+		function setSelectedChip(selected){
+			chips.forEach(ch => {
+				const isSel = ch === selected;
+				ch.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+				ch.style.outline = isSel ? '2px solid rgba(255,255,255,.55)' : 'none';
+				ch.style.outlineOffset = isSel ? '2px' : '0px';
+			});
+		}
+		chips.forEach(chip => {
+			chip.addEventListener('click', () => {
+				currentColor = chip.getAttribute('data-color');
+				setSelectedChip(chip);
+			});
+		});
+
+		// Toggle star
+		toggleStarBtn.addEventListener('click', () => {
+			const on = star.classList.toggle('on');
+			toggleStarBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+		});
+
+		// Erase mode
+		eraseModeBtn.addEventListener('click', () => {
+			eraseMode = !eraseMode;
+			eraseModeBtn.setAttribute('aria-pressed', eraseMode ? 'true' : 'false');
+			decorateArea.style.cursor = eraseMode ? 'not-allowed' : 'crosshair';
+			garlandSvg.classList.toggle('eraseOn', eraseMode);
+		});
+
+		// Clear ornaments + garlands
+		clearAllBtn.addEventListener('click', () => {
+			decorateArea.querySelectorAll('.ornament').forEach(o => o.remove());
+			garlandSvg.innerHTML = '';
+		});
+
+		// Helper: get pointer coords inside decorateArea
+		function getLocalXY(evt){
+			const rect = decorateArea.getBoundingClientRect();
+			const x = (evt.clientX ?? (evt.touches && evt.touches[0]?.clientX) ?? 0) - rect.left;
+			const y = (evt.clientY ?? (evt.touches && evt.touches[0]?.clientY) ?? 0) - rect.top;
+			return { x, y, rect };
+		}
+
+		// Tool switch
+		function setTool(next){
+			tool = next;
+			const isOrn = tool === 'ornament';
+			toolOrnamentBtn.setAttribute('aria-pressed', isOrn ? 'true' : 'false');
+			toolGarlandBtn.setAttribute('aria-pressed', !isOrn ? 'true' : 'false');
+		}
+		toolOrnamentBtn.addEventListener('click', () => setTool('ornament'));
+		toolGarlandBtn.addEventListener('click', () => setTool('garland'));
+
+		// Garland color chips
+		const gchips = Array.from(document.querySelectorAll('.gchip[data-gcolor]'));
+		function setSelectedGarlandChip(selected){
+			gchips.forEach(ch => {
+				const isSel = ch === selected;
+				ch.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+				ch.style.outline = isSel ? '2px solid rgba(255,255,255,.55)' : 'none';
+				ch.style.outlineOffset = isSel ? '2px' : '0px';
+			});
+		}
+		gchips.forEach(chip => {
+			chip.addEventListener('click', () => {
+				garlandColor = chip.getAttribute('data-gcolor');
+				setSelectedGarlandChip(chip);
+			});
+		});
+
+		// Garland helpers
+		function quadPoint(p0, p1, p2, t){
+			const mt = 1 - t;
+			return {
+				x: mt*mt*p0.x + 2*mt*t*p1.x + t*t*p2.x,
+				y: mt*mt*p0.y + 2*mt*t*p1.y + t*t*p2.y
+			};
+		}
+
+		function addGarlandStrand(y){
+			const rect = decorateArea.getBoundingClientRect();
+			const w = rect.width;
+			const h = rect.height;
+			const center = w / 2;
+
+			// Tree-ish bounds (responsive)
+			const top = h * 0.12;
+			const bottom = h * 0.88;
+			if (y < top || y > bottom) return;
+
+			const t = Math.max(0, Math.min(1, (y - top) / (bottom - top)));
+			const maxHalfWidth = w * (0.10 + t * 0.44);
+
+			const margin = Math.max(10, w * 0.04);
+			const xL = center - maxHalfWidth + margin;
+			const xR = center + maxHalfWidth - margin;
+
+			const amp = Math.max(10, Math.min(26, w * 0.08)); // curve depth
+
+			const p0 = { x: xL, y };
+			const p2 = { x: xR, y };
+			const p1 = { x: center, y: y + amp };
+
+			// Ensure SVG matches current size
+			garlandSvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+			const ns = "http://www.w3.org/2000/svg";
+			const g = document.createElementNS(ns, 'g');
+			g.classList.add('strand');
+			g.dataset.id = String(++strandId);
+
+			// wire
+			const path = document.createElementNS(ns, 'path');
+			path.classList.add('wire');
+			path.setAttribute('d', `M ${p0.x} ${p0.y} Q ${p1.x} ${p1.y} ${p2.x} ${p2.y}`);
+			g.appendChild(path);
+
+			// bulbs (flat)
+			const bulbsCount = Math.max(7, Math.min(13, Math.round(w / 38)));
+			for(let i=0; i<bulbsCount; i++){
+				const tt = i / (bulbsCount - 1);
+				const pt = quadPoint(p0, p1, p2, tt);
+
+				const c = document.createElementNS(ns, 'circle');
+				c.classList.add('bulb');
+				c.setAttribute('cx', pt.x);
+				c.setAttribute('cy', pt.y);
+				c.setAttribute('r', 5);
+				c.setAttribute('fill', garlandColor);
+				g.appendChild(c);
+
+				// small flat highlight
+				const hi = document.createElementNS(ns, 'circle');
+				hi.setAttribute('cx', pt.x - 1.5);
+				hi.setAttribute('cy', pt.y - 1.7);
+				hi.setAttribute('r', 1.4);
+				hi.setAttribute('fill', 'rgba(255,255,255,0.45)');
+				g.appendChild(hi);
+			}
+
+			// erase: click on strand removes it (only when eraseMode is ON)
+			g.addEventListener('pointerdown', (evt) => {
+				if (!eraseMode) return;
+				evt.stopPropagation();
+				g.remove();
+			});
+
+			garlandSvg.appendChild(g);
+		}
+
+		// Place ornaments OR garlands
+		decorateArea.addEventListener('pointerdown', (e) => {
+			// If tapped an existing ornament, let that element handle it
+			if (e.target.classList.contains('ornament')) return;
+
+			const { x, y, rect } = getLocalXY(e);
+
+			// GARLAND TOOL
+			if (tool === 'garland'){
+				if (eraseMode) return; // erase happens by clicking the strand itself
+				addGarlandStrand(y);
+				return;
+			}
+
+			// ORNAMENT TOOL
+			if (eraseMode) return;
+
+			// keep ornaments in tree-ish region
+			const center = rect.width / 2;
+			const top = rect.height * 0.10;
+			const bottom = rect.height * 0.90;
+			const t = Math.max(0, Math.min(1, (y - top) / (bottom - top)));
+			const maxHalfWidth = rect.width * (0.08 + t * 0.42);
+			if (y < top || y > bottom) return;
+			if (Math.abs(x - center) > maxHalfWidth) return;
+
+			const o = document.createElement('div');
+			o.className = 'ornament';
+			o.style.left = x + 'px';
+			o.style.top = y + 'px';
+			o.style.setProperty('--c', currentColor);
+			o.title = 'Прикраса';
+
+			o.addEventListener('pointerdown', (evt) => {
+				if (!eraseMode) return;
+				evt.stopPropagation();
+				o.remove();
+			});
+
+			decorateArea.appendChild(o);
+		});
+
+		
+		const cards = {
+			1: {
+				title: "З Новим роком Женюююю<3",
+				big: "Для талановитої архітекторки  <span class='sparkle'>✨</span>",
+				text: "Бажаю гарно провести новорічний ранок, відпочити від університету, істи багато смаколиків, щоб твої олівці були завжди гострі, холст завжди натягнутий, архікад завжди на правильому слої, а оцінки завжди високі. Бажаю багато вільного часу на хобббі, прогулянки з друзями, відпочинок (ну і на поїздку на Меджик майк звісно). Я дуже рада, що цього року ти взяла участь у конкурсі й зайняла 3-те місце з першого разу, ти неймовірна. З нетерпінням чекаю побачити тебе в новому році."
+			},
+			2: {
+				title: "Вітаю з Новим роком Соняяяя<3",
+				big: " Для геніальної хімікесси'>🎁</span>",
+				text: "Бажаю щоб твій 2026 рік був ще краще ніж попередній, щоб по життю завжди випадав кріт сексесс (ну як інакше якшо ти такий секссс Соняя, вибачте за днд сленг), щоб лаби легко здавалися, щоб тебе взяли на круту роботу аналітиком і платили мільйони, щоб в тебе були наймодніші речі, крутий поотіжний Мазераті, ну і поїздка на меджик майка звісно. Дуже сумую й хочу побачити тебе в новому році"
+			}
+		};
+
+		function openCard(giftId){
+			const c = cards[giftId] || cards[1];
+			cardTitle.textContent = c.title;
+			cardBody.innerHTML = `
+				<div class="big">${c.big}</div>
+				<div>${c.text}</div>
+				<div class="tofrom">— Дуже люблю і міцно обіймаю, Аня</div>
+			`;
+			backdrop.classList.add('open');
+			closeModal.focus();
+		}
+
+		document.querySelectorAll('.gift').forEach(g => {
+			g.addEventListener('click', () => openCard(g.dataset.gift));
+			g.addEventListener('keydown', (e) => {
+				if (e.key === 'Enter' || e.key === ' ') {
+					e.preventDefault();
+					openCard(g.dataset.gift);
+				}
+			});
+		});
+
+		function closeCard(){
+			backdrop.classList.remove('open');
+		}
+
+		closeModal.addEventListener('click', closeCard);
+		backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeCard(); });
+		window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCard(); });
+	</script>
+
+</body>
+</html>
